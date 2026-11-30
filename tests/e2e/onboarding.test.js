@@ -45,6 +45,12 @@ const onboarding = (app, slug, token) => ({
       .set("Host", `${slug}.localhost`)
       .set("Authorization", `Bearer ${token}`)
       .send({ event }),
+  prefs: (body) =>
+    request(app)
+      .put("/api/onboarding/dashboard")
+      .set("Host", `${slug}.localhost`)
+      .set("Authorization", `Bearer ${token}`)
+      .send(body),
 });
 
 const tenantBySlug = (slug) => mongoose.model("Tenant").findOne({ slug }).lean();
@@ -173,7 +179,12 @@ describe("E2E guided onboarding (signup v2 + first-sale checklist)", () => {
     const blue = onboarding(app, "blue", await login(app, "blue"));
 
     const empty = await nile.get().expect(200);
-    assert.deepEqual(empty.body.data, { flow: null, sharedAt: null, paymentsReviewedAt: null });
+    assert.deepEqual(empty.body.data, {
+      flow: null,
+      sharedAt: null,
+      paymentsReviewedAt: null,
+      dashboard: { allTools: false, tools: [], dismissed: [] },
+    });
 
     const first = await nile.post("shared").expect(200);
     const sharedAt = first.body.data.sharedAt;
@@ -199,5 +210,30 @@ describe("E2E guided onboarding (signup v2 + first-sale checklist)", () => {
       .set("Host", "nile.localhost")
       .send({ event: "shared" })
       .expect(401);
+  });
+
+  it("keeps simple-mode dashboard preferences per store (PBI 12)", async () => {
+    await register(app, "sand").expect(201);
+    await register(app, "palm").expect(201);
+    const sand = onboarding(app, "sand", await login(app, "sand"));
+    const palm = onboarding(app, "palm", await login(app, "palm"));
+
+    const on = await sand.prefs({ tools: ["categories", "discounts", "categories"] }).expect(200);
+    assert.deepEqual(on.body.data.dashboard, { allTools: false, tools: ["categories", "discounts"], dismissed: [] });
+
+    // Only the keys sent change; a dismissed suggestion is stored once.
+    await sand.prefs({ dismiss: "categories" }).expect(200);
+    const all = await sand.prefs({ allTools: true, dismiss: "categories" }).expect(200);
+    assert.deepEqual(all.body.data.dashboard, { allTools: true, tools: ["categories", "discounts"], dismissed: ["categories"] });
+
+    // Other stores are untouched.
+    const other = await palm.get().expect(200);
+    assert.deepEqual(other.body.data.dashboard, { allTools: false, tools: [], dismissed: [] });
+
+    // Unknown tools, bad suggestion keys and extra keys are rejected.
+    await sand.prefs({ tools: ["webhooks"] }).expect(400);
+    await sand.prefs({ dismiss: "<script>" }).expect(400);
+    await sand.prefs({ admin: true }).expect(400);
+    await request(app).put("/api/onboarding/dashboard").set("Host", "sand.localhost").send({ allTools: true }).expect(401);
   });
 });

@@ -760,5 +760,8 @@
       "policies": "Delivery, returns and privacy policies.",
       "security": "Sign-in protection and active sessions."
     }
-  }
+  },
+  "shipping_rate_days": "{{days}} days",
+  "shipping_rate_min_weight": "{{min}} kg or more",
+  "shipping_rate_weight_range": "{{min}}–{{max}} kg"
 }

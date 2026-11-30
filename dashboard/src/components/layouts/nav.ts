@@ -13,6 +13,7 @@
  */
 import type React from 'react';
 import type { FeatureKey } from '../../lib/features';
+import { EXTRA_TOOLS_ROUTE, enabledTools, type DashboardPrefsLike } from '../../lib/simpleMode';
 import {
   BarChart3,
   Bell,
@@ -28,6 +29,7 @@ import {
   Heart,
   Image,
   Key,
+  LayoutGrid,
   LayoutDashboard,
   Layers,
   ListTree,
@@ -202,6 +204,49 @@ export const buildNavGroups = (t: (key: string) => string): NavGroup[] => [
     ],
   },
 ];
+
+/**
+ * The short menu for simple mode (PBI 12): the places a new seller needs,
+ * the extra tools they turned on, then "Extra tools" and settings. Items
+ * reuse the full menu's names, icons and permission/feature gates.
+ */
+export const buildSimpleNavGroups = (t: (key: string) => string, prefs: DashboardPrefsLike | null | undefined): NavGroup[] => {
+  const full = buildNavGroups(t).flatMap((g) => flattenNav(g.items));
+  const byHref = (href: string) => full.find((i) => i.href === href);
+  const pick = (...hrefs: string[]) => hrefs.map(byHref).filter((i): i is NavItem => Boolean(i));
+  const tools = enabledTools(prefs)
+    .map((tool) => byHref(tool.href))
+    .filter((i): i is NavItem => Boolean(i))
+    .map((i) => ({ ...i, feature: undefined }));
+  const groups: NavGroup[] = [
+    {
+      label: t('nav:sidebar.home.title'),
+      groupKey: 'home',
+      items: pick('/dashboard/store', '/dashboard', '/dashboard/analytics', '/dashboard/notifications'),
+    },
+    {
+      label: t('simple:nav.sell'),
+      groupKey: 'sell',
+      items: [
+        ...pick('/dashboard/orders', '/dashboard/products'),
+        {
+          name: t('simple:nav.delivery'),
+          href: '/dashboard/settings?tab=shipping',
+          icon: Truck,
+          permission: ['settings.read', 'settings.write'],
+        },
+        ...pick('/dashboard/payments/methods'),
+      ],
+    },
+  ];
+  if (tools.length) groups.push({ label: t('simple:nav.your_tools'), groupKey: 'your_tools', items: tools });
+  groups.push({
+    label: t('nav:sidebar.settings.title'),
+    groupKey: 'more',
+    items: [{ name: t('simple:nav.tools'), href: EXTRA_TOOLS_ROUTE, icon: LayoutGrid }, ...pick('/dashboard/settings')],
+  });
+  return groups;
+};
 
 /** Flatten groups to leaf items (parents included only when they link). */
 export const flattenNav = (items: NavItem[]): NavItem[] =>

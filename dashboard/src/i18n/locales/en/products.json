@@ -110,7 +110,7 @@
         },
         "content_sections": {
           "title": "Content sections",
-          "description": "Extra blocks on the product page such as How to use or Ingredients. They appear as tabs or an accordion; themes with a dedicated tab (How to use / Ingredients / Nutrition) pick up the matching key (how-to-use, ingredients, nutrition)."
+          "description": "Extra blocks on the product page, such as How to use or Ingredients. They show as tabs or as a list that opens and closes."
         }
       },
       "field": {

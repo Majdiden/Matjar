@@ -7,6 +7,7 @@ import { guideAttrs, guideMenuAttrs } from '../../lib/guideTip';
 import { useAuth } from '../../contexts/auth-context';
 import { useFeatures } from '../../contexts/features-context';
 import { useNewProductRoute } from '../../hooks/useNewProductRoute';
+import { useSimpleMode } from '../../contexts/simple-mode-context';
 import type { FeatureKey } from '../../lib/features';
 import {
   DropdownMenu,
@@ -77,6 +78,9 @@ export const BottomNav: React.FC<BottomNavProps> = ({ onMore, pendingOrders = 0 
   const canCreateProduct = can('products.write');
   const newProductRoute = useNewProductRoute();
   const showAction = canCreateOrder || canCreateProduct;
+  // Simple mode (PBI 12): + adds a product straight away (no menu).
+  const { active: simpleMode } = useSimpleMode();
+  const directProduct = simpleMode && canCreateProduct;
 
   const itemClass = (active: boolean) =>
     cn(
@@ -122,6 +126,17 @@ export const BottomNav: React.FC<BottomNavProps> = ({ onMore, pendingOrders = 0 
             + rotates 45° into an × while the menu is open. */}
         {showAction && (
           <div className="relative flex flex-1 items-start justify-center">
+            {directProduct ? (
+              <button
+                type="button"
+                onClick={() => navigate(newProductRoute)}
+                {...guideAttrs('product', 'entry')}
+                aria-label={t('bottom_nav.new_product')}
+                className="-mt-4 flex h-14 w-14 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-lg ring-4 ring-background transition-transform duration-200 active:scale-95"
+              >
+                <Plus className="h-7 w-7" strokeWidth={2.4} />
+              </button>
+            ) : (
             <DropdownMenu open={actionOpen} onOpenChange={setActionOpen}>
               <DropdownMenuTrigger asChild>
                 <button
@@ -173,6 +188,7 @@ export const BottomNav: React.FC<BottomNavProps> = ({ onMore, pendingOrders = 0 
                 )}
               </DropdownMenuContent>
             </DropdownMenu>
+            )}
           </div>
         )}
 

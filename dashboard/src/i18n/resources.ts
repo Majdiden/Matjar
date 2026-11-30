@@ -63,6 +63,8 @@ import enWishlists from './locales/en/wishlists.json'
 import arWishlists from './locales/ar/wishlists.json'
 import enOnboarding from './locales/en/onboarding.json'
 import arOnboarding from './locales/ar/onboarding.json'
+import enSimple from './locales/en/simple.json'
+import arSimple from './locales/ar/simple.json'
 import enStoreDesign from './locales/en/storeDesign.json'
 import arStoreDesign from './locales/ar/storeDesign.json'
 import enStorePages from './locales/en/storePages.json'
@@ -101,6 +103,7 @@ export const resources = {
     impersonation: enImpersonation,
     wishlists: enWishlists,
     onboarding: enOnboarding,
+    simple: enSimple,
     storeDesign: enStoreDesign,
     storePages: enStorePages,
   },
@@ -136,6 +139,7 @@ export const resources = {
     impersonation: arImpersonation,
     wishlists: arWishlists,
     onboarding: arOnboarding,
+    simple: arSimple,
     storeDesign: arStoreDesign,
     storePages: arStorePages,
   },

@@ -19,6 +19,7 @@
  */
 import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
+import { useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { ArrowDown, ArrowUp, X } from 'lucide-react';
 import { toast } from 'sonner';
@@ -34,7 +35,7 @@ import {
   type TargetView,
   type TipPlacement,
 } from '../lib/guideTip';
-import type { FirstSaleStepKey } from '../lib/onboarding';
+import { FIRST_SALE_STEP_ROUTES, type FirstSaleStepKey } from '../lib/onboarding';
 import { cn } from '../lib/utils';
 
 const FOLDED_PREFIX = 'matjar.setupGuide.tipFolded:';
@@ -108,9 +109,15 @@ const reducedMotion = () => window.matchMedia?.('(prefers-reduced-motion: reduce
 export const SetupGuideTip: React.FC = () => {
   const { t, i18n } = useTranslation('onboarding');
   const { active, progress } = useSetupGuide();
+  const { pathname } = useLocation();
   const storeKey = useStoreKey();
   const foldedKey = FOLDED_PREFIX + storeKey;
-  const step = active ? progress?.current ?? null : null;
+  // PBI 12: the tip points only on the current step's own page, where the
+  // merchant is about to act; elsewhere it covered what they came to do.
+  const current = active ? progress?.current ?? null : null;
+  const stepRoute = current ? FIRST_SALE_STEP_ROUTES[current] : null;
+  const onStepPage = stepRoute != null && (pathname === stepRoute || pathname.startsWith(`${stepRoute}/`));
+  const step = onStepPage ? current : null;
 
   const [folded, setFolded] = useState<boolean>(false);
   const [target, setTarget] = useState<Target | null>(null);

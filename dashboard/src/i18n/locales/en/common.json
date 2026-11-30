@@ -305,5 +305,9 @@
   },
   "store_link": {
     "suggestions": "Short links that are free — tap one to use it:"
+  },
+  "view_toggle": {
+    "cards": "Cards",
+    "table": "Table"
   }
 }

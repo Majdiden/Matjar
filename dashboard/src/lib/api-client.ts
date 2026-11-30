@@ -21,6 +21,18 @@ export interface OnboardingState {
   flow: 'v2' | null;
   sharedAt: string | null;
   paymentsReviewedAt: string | null;
+  /** Simple-mode dashboard preferences (PBI 12). */
+  dashboard?: DashboardPrefs;
+}
+
+/** Simple-mode dashboard preferences (PBI 12). */
+export interface DashboardPrefs {
+  /** The merchant chose to see every tool (the full dashboard). */
+  allTools: boolean;
+  /** Extra tools turned on (keys of EXTRA_TOOLS in lib/simpleMode.ts). */
+  tools: string[];
+  /** Home suggestions hidden for good. */
+  dismissed: string[];
 }
 
 // API Base URL — always same-origin `/api`.
@@ -1091,6 +1103,9 @@ export const api = {
     get: () => api.get<{ data?: OnboardingState }>('/onboarding'),
     record: (event: 'shared' | 'payments_reviewed') =>
       api.post<{ data?: OnboardingState }>('/onboarding/events', { event }),
+    /** Simple-mode dashboard preferences (PBI 12); only the keys sent change. */
+    updateDashboard: (body: { allTools?: boolean; tools?: string[]; dismiss?: string }) =>
+      api.put<{ data?: OnboardingState }>('/onboarding/dashboard', body),
   },
 
   // Discount endpoints

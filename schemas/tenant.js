@@ -536,6 +536,17 @@ const tenantSchema = new Schema({
     paymentsReviewedAt: { type: Date },
   },
 
+  // Simple-mode dashboard preferences (PBI 12). Written only through
+  // services/onboarding.js. `allTools` switches the merchant to the full
+  // dashboard; `tools` lists extra tools turned on from "أدوات إضافية";
+  // `dismissed` lists home suggestions hidden for good. No defaults: absent =
+  // simple mode with no extra tools and nothing dismissed.
+  dashboardPrefs: {
+    allTools: { type: Boolean },
+    tools: { type: [String], default: undefined },
+    dismissed: { type: [String], default: undefined },
+  },
+
   // Publish lifecycle. `draft` until the merchant takes the store live
   // (publishStarterContent flips it to `live`). A DRAFT store is visible
   // only to its owner via the stable preview token (settings.previewToken);

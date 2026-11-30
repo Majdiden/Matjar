@@ -1,6 +1,6 @@
 /**
- * Guided setup bar (PBI 10-28): on every dashboard page while a new store's
- * essentials are not done — first product, logo and cover, delivery and
+ * Guided setup bar (PBI 10-28): on the page of the current step while a new
+ * store's essentials are not done (PBI 12: no longer on every page) — first product, logo and cover, delivery and
  * returns, share. Shows
  * where the merchant is, what the current step is and one button to do it.
  * It can be folded to a single line but not closed: it goes away by itself
@@ -32,6 +32,9 @@ export const SetupGuideBar: React.FC = () => {
   const step = progress.current;
   const route = FIRST_SALE_STEP_ROUTES[step];
   const onStepPage = route != null && (pathname === route || pathname.startsWith(`${route}/`));
+  // PBI 12: only on the page where the current step is done. On every other
+  // page it covered the content the merchant came for; home lists the steps.
+  if (!onStepPage) return null;
   const counter = t('checklist.progress', { done: progress.doneCount, total: progress.total });
 
   const toggle = () =>

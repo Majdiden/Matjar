@@ -107,6 +107,7 @@ const Redirects = lazyWithRetry(() => import('./pages/redirects/Redirects'));
 const Staff = lazyWithRetry(() => import('./pages/staff/Staff'));
 const AcceptInvite = lazyWithRetry(() => import('./pages/staff/AcceptInvite'));
 const Notifications = lazyWithRetry(() => import('./pages/notifications/Notifications'));
+const ExtraTools = lazyWithRetry(() => import('./pages/tools/ExtraTools'));
 const Feedback = lazyWithRetry(() => import('./pages/Feedback'));
 const NotFound = lazyWithRetry(() => import('./pages/NotFound'));
 
@@ -152,6 +153,7 @@ function App() {
           >
             <Route index element={<RequirePermission permission="dashboard.read"><Dashboard /></RequirePermission>} />
             <Route path="notifications" element={<Notifications />} />
+            <Route path="tools" element={<ExtraTools />} />
             <Route path="feedback" element={<Feedback />} />
             <Route path="domains" element={<RequirePermission permission={['domains.read', 'domains.write']}><Domains /></RequirePermission>} />
             <Route path="products" element={<RequirePermission permission="products.read"><Products /></RequirePermission>} />

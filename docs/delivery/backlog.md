@@ -18,6 +18,7 @@ This backlog contains all Product Backlog Items (PBIs) for implementing the E-co
 | 9 | Platform operator/Merchant | As a platform operator and merchant working from a phone, I want starter-content seeding under my control, a phone number on merchant accounts (Sudan dial code by default), and fully responsive admin surfaces | Done | [View Details](./9/prd.md) - Seed flag + on-demand seed, phone capture/validation/profile edit, operator-managed country codes, platform admin and merchant dashboard usable at 390px |
 | 10 | Merchant | As a first-time Sudanese seller working from a phone, I want my store link, store design and pages set up from a few plain questions (with the full editor still available) so that I can start selling without learning web-design concepts | InProgress | [View Details](./10/prd.md) - Forgiving store-link field + general share; brand kit used by every page; phone-first simple editor; generated About/Contact/policy pages; Arabic-first with optional English; flag-gated rollout via the operator's test store |
 | 11 | Platform owner | As the platform owner, I want to permanently delete stores (single and bulk), limited to staff I authorise and confirmed with my password, so that test and abandoned stores and their data are fully removed | InProgress | [View Details](./11/prd.md) - `tenant.delete` scope (owner by default, owner-granted per person); password + typed confirmation; full data/file/domain removal with audit + owner alert; bulk ≤20 |
+| 12 | Merchant | As a merchant selling from a phone, I want a simple dashboard (home tiles, a short menu, suggestions and extra tools I turn on when needed) so that I can run my store without learning every tool | InProgress | [View Details](./12/prd.md) - Flag-gated simple home with sales, orders, eight tiles and suggestions; short menu; + adds a product; extra tools and "all tools" per store; setup guide only on its step's page; orders list first on phones |
 
 ## PBI History Log
 
@@ -27,6 +28,7 @@ This backlog contains all Product Backlog Items (PBIs) for implementing the E-co
 | 2026-09-19 09:00:00 | 9 | create_pbi | Mobile-first operator & merchant experience (seed control, phone identity, responsive admin surfaces) | AI Assistant |
 | 2026-10-09 15:20:00 | 10 | create_pbi | Store design for first-time sellers (simple mode, brand kit, guided onboarding) | AI Assistant |
 | 2026-10-09 17:30:00 | 11 | create_pbi | Permanent store deletion from the platform console | AI Assistant |
+| 2026-11-30 12:00:00 | 12 | create_pbi | Simple merchant dashboard (home tiles, short menu, extra tools) and quick fixes | AI Assistant |
 
 ## Notes
 - PBIs are ordered by technical dependency and implementation priority

@@ -2,6 +2,14 @@ import React, { useState, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Upload, X, Loader2, ImageIcon } from 'lucide-react';
 import { Button } from './button';
+
+/** "image/jpeg, image/png" → "JPG, PNG": file kinds people recognise (PBI 12). */
+const TYPE_NAMES: Record<string, string> = {
+  'image/jpeg': 'JPG', 'image/jpg': 'JPG', 'image/png': 'PNG', 'image/webp': 'WebP',
+  'image/gif': 'GIF', 'image/x-icon': 'ICO', 'image/vnd.microsoft.icon': 'ICO', 'image/svg+xml': 'SVG',
+};
+const friendlyTypes = (accept: string) =>
+  [...new Set(accept.split(',').map((x) => x.trim()).filter(Boolean).map((x) => TYPE_NAMES[x] ?? x.replace(/^image\//, '').toUpperCase()))].join(', ');
 import { api } from '../../lib/api-client';
 
 interface ImageUploadProps {
@@ -249,7 +257,7 @@ export const ImageUpload: React.FC<ImageUploadProps> = ({
                     {dragActive ? t('common:image_upload.drop_files') : t('common:image_upload.click_or_drop')}
                   </p>
                   <p className="text-xs text-muted-foreground mt-1">
-                    {accept.split(',').join(', ')} {t('common:image_upload.max_size', { size: maxSizeMB })}
+                    {friendlyTypes(accept)} {t('common:image_upload.max_size', { size: maxSizeMB })}
                   </p>
                   {multiple && (
                     <p className="text-xs text-muted-foreground">
