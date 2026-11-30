@@ -41,6 +41,7 @@ import AnalyticsPlatform from './pages/analytics/Platform';
 import AnalyticsCommerce from './pages/analytics/Commerce';
 import AnalyticsRevenue from './pages/analytics/Revenue';
 import AnalyticsUsage from './pages/analytics/Usage';
+import AnalyticsActivation from './pages/analytics/Activation';
 import FeedbackQueue from './pages/feedback/Feedback';
 import ActivityFeed from './pages/activity/ActivityFeed';
 
@@ -95,6 +96,7 @@ export default function App() {
             <Route path="/analytics/commerce" element={<AnalyticsCommerce />} />
             <Route path="/analytics/revenue" element={<AnalyticsRevenue />} />
             <Route path="/analytics/usage" element={<AnalyticsUsage />} />
+            <Route path="/analytics/activation" element={<AnalyticsActivation />} />
             <Route path="/feedback" element={<FeedbackQueue />} />
             <Route path="/activity" element={<ActivityFeed />} />
             <Route path="/security/me" element={<MySecurity />} />

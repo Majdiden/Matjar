@@ -6,6 +6,7 @@ import {
   commerceAnalyticsSchema,
   revenueAnalyticsSchema,
   usageAnalyticsSchema,
+  activationAnalyticsSchema,
 } from "../../validators/analytics.validator.js";
 import * as c from "../../controllers/platform/analytics.js";
 
@@ -18,5 +19,7 @@ router.get("/platform", requireScope(PLATFORM_SCOPES.SUPPORT_READ), validate(pla
 router.get("/commerce", requireScope(PLATFORM_SCOPES.SUPPORT_READ), validate(commerceAnalyticsSchema), c.commerce);
 router.get("/revenue", requireScope(PLATFORM_SCOPES.BILLING_READ), validate(revenueAnalyticsSchema), c.revenue);
 router.get("/usage", requireScope(PLATFORM_SCOPES.SUPPORT_READ), validate(usageAnalyticsSchema), c.usage);
+// Merchant activation (PBI 12-5): signup → first product / share / order per store.
+router.get("/activation", requireScope(PLATFORM_SCOPES.SUPPORT_READ), validate(activationAnalyticsSchema), c.activation);
 
 export default router;

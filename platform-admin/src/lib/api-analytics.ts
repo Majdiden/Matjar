@@ -100,6 +100,29 @@ export interface UsageAnalytics {
   generatedAt: string;
 }
 
+/** Merchant activation (PBI 12-5). Hours are from signup; null = not yet. */
+export type ActivationMilestone = 'product' | 'share' | 'order';
+export interface ActivationStore {
+  tenantId: string;
+  name: string;
+  slug: string | null;
+  createdAt: string;
+  lastLoginAt: string | null;
+  simpleMode: boolean;
+  firstProductAt: string | null;
+  sharedAt: string | null;
+  firstOrderAt: string | null;
+  hours: Record<ActivationMilestone, number | null>;
+}
+export interface ActivationAnalytics {
+  range: RangeInfo;
+  windowsHours: number[];
+  stores: ActivationStore[];
+  truncated: boolean;
+  errors: MetricError[];
+  generatedAt: string;
+}
+
 const clean = (q: object) =>
   Object.fromEntries(Object.entries(q as Record<string, string | undefined>).filter(([, v]) => v != null && v !== ''));
 
@@ -119,5 +142,9 @@ export const analyticsApi = {
   usage: async (q: RangeQuery = {}) => {
     const res = await http.get('/analytics/usage', { params: clean(q) });
     return res.data.data as UsageAnalytics;
+  },
+  activation: async (q: RangeQuery = {}) => {
+    const res = await http.get('/analytics/activation', { params: clean(q) });
+    return res.data.data as ActivationAnalytics;
   },
 };

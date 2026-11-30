@@ -55,6 +55,7 @@ export const ANALYTICS_TABS: { to: string; label: string; scope?: (typeof PLATFO
   { to: '/analytics/commerce', label: 'Commerce' },
   { to: '/analytics/revenue', label: 'Revenue', scope: PLATFORM_SCOPES.BILLING_READ },
   { to: '/analytics/usage', label: 'Usage' },
+  { to: '/analytics/activation', label: 'Activation' },
 ];
 
 export const money = (amount: number, currency: string) => formatAmount(amount, currency);
