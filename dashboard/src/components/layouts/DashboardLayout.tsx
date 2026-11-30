@@ -335,6 +335,12 @@ function SidebarContent({
     }))
     .filter((g) => g.items.length > 0);
 
+  // The path of a visible link with a query that matches this page exactly
+  // (simple mode's Delivery = /dashboard/settings?tab=shipping), if any.
+  const exactQueryPath = flattenNav(visibleGroups.flatMap((g) => g.items))
+    .find((i) => i.href?.includes('?') && location.pathname + location.search === i.href)
+    ?.href?.split('?')[0];
+
   return (
     // `flex-1 min-h-0` so the sidebar content takes the remaining
     // vertical space *after* the user profile below it, and the nav
@@ -376,10 +382,13 @@ function SidebarContent({
                   if (!item.href) return null;
                   // A link with a query (e.g. simple mode's Delivery = Settings ›
                   // shipping) is current only on that exact tab.
+                  // When such a link matches the page, its plain parent link
+                  // (Settings) is not also current: only one item is highlighted.
                   const isActive = item.href.includes('?')
                     ? location.pathname + location.search === item.href
-                    : location.pathname === item.href ||
-                      (item.href !== '/dashboard' && location.pathname.startsWith(item.href));
+                    : item.href !== exactQueryPath &&
+                      (location.pathname === item.href ||
+                        (item.href !== '/dashboard' && location.pathname.startsWith(item.href)));
                   return (
                     <NavLink
                       key={item.href}
