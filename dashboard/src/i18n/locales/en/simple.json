@@ -70,7 +70,11 @@
         "desc": "Reviews reassure new customers.",
         "action": "Try it"
       }
-    }
+    },
+    "next_step": "Your next step",
+    "counter": "{{n}} of {{total}}",
+    "card": "suggestion",
+    "carousel": "suggestions you can swipe"
   },
   "tools": {
     "title": "Extra tools",

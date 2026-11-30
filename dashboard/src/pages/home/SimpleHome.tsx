@@ -1,14 +1,18 @@
 /**
- * Simple-mode home (PBI 12): the merchant's week at a glance and the eight
- * places they go most, then suggestions. Designed phone first: on a phone the
- * sales and orders cards and all eight tiles fit on the first screen, and the
- * first suggestion peeks above the bottom bar so it is clear there is more.
+ * Simple-mode home (PBI 12): what to do next first, then the merchant's week
+ * at a glance and the eight places they go most. Designed phone first:
+ *
+ *   greeting + store name · "Visit store"
+ *   suggestions — a swipeable row, the next card peeking at the edge
+ *   sales and orders this week
+ *   eight large tiles, two per row
  */
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import {
-  BarChart3, ExternalLink, LayoutGrid, Package, Palette, Share2, ShoppingCart, Truck, Wallet, X,
+  BarChart3, ExternalLink, FileText, FolderTree, LayoutGrid, MessageSquare, Package, Palette,
+  Share2, ShoppingCart, Tag, Truck, Users, Wallet, X,
 } from 'lucide-react';
 import { Button } from '../../components/ui/button';
 import { ShareButton } from '../../components/ShareButton';
@@ -27,11 +31,13 @@ import {
   EXTRA_TOOLS, EXTRA_TOOLS_ROUTE, HOME_TILES, homeSuggestions,
   type ExtraToolKey, type HomeTileKey, type Suggestion,
 } from '../../lib/simpleMode';
+import type { MyStoresResponse } from '../../types';
 
-const CACHE_PREFIX = 'matjar.simpleHome.v1:';
+const CACHE_PREFIX = 'matjar.simpleHome.v2:';
 const DAY_MS = 86_400_000;
 
 interface HomeData {
+  storeName: string;
   salesWeek: number;
   salesLastWeek: number;
   ordersWeek: number;
@@ -43,7 +49,7 @@ interface HomeData {
 }
 
 const EMPTY: HomeData = {
-  salesWeek: 0, salesLastWeek: 0, ordersWeek: 0, pending: 0,
+  storeName: '', salesWeek: 0, salesLastWeek: 0, ordersWeek: 0, pending: 0,
   productCount: 0, orderCount: 0, customerCount: 0, storeUrl: '',
 };
 
@@ -76,7 +82,8 @@ function useHomeData(): HomeData {
       api.products.getAll({ page: 1, limit: 1 }),
       api.customers.getAll({ page: 1, limit: 1 }),
       api.domains.getInfo(),
-    ]).then(([sales, stats, products, customers, domain]) => {
+      api.auth.myStores(),
+    ]).then(([sales, stats, products, customers, domain, stores]) => {
       if (!alive) return;
       setData((prev) => {
         const next = { ...prev };
@@ -106,6 +113,10 @@ function useHomeData(): HomeData {
           const host = info?.activeDomain || info?.data?.activeDomain;
           if (host) next.storeUrl = storefrontUrl(host);
         }
+        if (stores.status === 'fulfilled') {
+          const current = (stores.value as MyStoresResponse)?.responseObject?.stores?.find((s) => s.current);
+          if (current?.name) next.storeName = current.name;
+        }
         writeJson(cacheKey, next);
         return next;
       });
@@ -127,6 +138,21 @@ const TILE_ICONS: Record<HomeTileKey, React.ElementType> = {
   look: Palette,
   share: Share2,
   tools: LayoutGrid,
+};
+
+const SUGGESTION_ICONS: Record<FirstSaleStepKey | ExtraToolKey, React.ElementType> = {
+  product: Package,
+  brand: Palette,
+  policies: FileText,
+  share: Share2,
+  categories: FolderTree,
+  discounts: Tag,
+  customers: Users,
+  reviews: MessageSquare,
+  staff: Users,
+  domains: ExternalLink,
+  collections: LayoutGrid,
+  gift_cards: Tag,
 };
 
 const tileClass =
@@ -195,6 +221,11 @@ export const SimpleHome: React.FC = () => {
   };
   const tiles = HOME_TILES.filter((k) => tileAllowed[k]);
 
+  const progress = guide.active ? guide.progress : null;
+  const setupSteps = useMemo(
+    () => (progress ? progress.steps.filter((k) => !progress.done[k]) : []),
+    [progress],
+  );
   const suggestions = useMemo(
     () =>
       homeSuggestions(
@@ -202,12 +233,27 @@ export const SimpleHome: React.FC = () => {
           productCount: data.productCount,
           orderCount: data.orderCount,
           customerCount: data.customerCount,
-          setupStep: guide.active ? guide.progress?.current ?? null : null,
+          setupSteps,
         },
         simple.prefs,
       ),
-    [data.productCount, data.orderCount, data.customerCount, guide.active, guide.progress, simple.prefs],
+    [data.productCount, data.orderCount, data.customerCount, setupSteps, simple.prefs],
   );
+  const setupMode = suggestions.some((s) => s.kind === 'setup');
+
+  // Which card of the swipeable row is in view (for "1 of 3" and the dots).
+  const rowRef = useRef<HTMLUListElement>(null);
+  const [current, setCurrent] = useState(0);
+  const onRowScroll = () => {
+    const el = rowRef.current;
+    const first = el?.firstElementChild as HTMLElement | null;
+    if (!el || !first) return;
+    const step = first.offsetWidth + 8;
+    setCurrent(Math.max(0, Math.min(suggestions.length - 1, Math.round(Math.abs(el.scrollLeft) / step))));
+  };
+  useEffect(() => {
+    setCurrent((c) => Math.min(c, Math.max(0, suggestions.length - 1)));
+  }, [suggestions.length]);
 
   const openSetup = (step: FirstSaleStepKey) => {
     navigate(step === 'product' ? newProductRoute : FIRST_SALE_STEP_ROUTES[step] ?? '/dashboard');
@@ -222,8 +268,11 @@ export const SimpleHome: React.FC = () => {
   const hour = new Date().getHours();
   const greeting = hour < 12 ? t('home.greeting_morning') : t('home.greeting_evening');
 
-  const renderSuggestion = (s: Suggestion) => {
+  const renderSuggestion = (s: Suggestion, i: number) => {
     const base = s.kind === 'setup' ? `suggestions.setup.${s.target}` : `suggestions.tool.${s.target}`;
+    const lead = i === 0;
+    const Icon = SUGGESTION_ICONS[s.target] ?? LayoutGrid;
+    const actionClass = cn('h-10 self-start px-4 font-semibold', lead && 'bg-background text-primary hover:bg-background/90');
     const action =
       s.kind === 'setup' && s.target === 'share' ? (
         <ShareButton
@@ -231,38 +280,52 @@ export const SimpleHome: React.FC = () => {
           message={t('onboarding:checklist.step.share.message')}
           onShared={guide.recordShared}
           size="sm"
-          className="h-10 shrink-0"
+          variant={lead ? 'default' : 'secondary'}
+          className={actionClass}
         >
           {t(`${base}.action`)}
         </ShareButton>
       ) : (
         <Button
           size="sm"
-          variant={s.kind === 'setup' ? 'default' : 'outline'}
-          className="h-10 shrink-0"
+          variant={lead ? 'default' : 'secondary'}
+          className={actionClass}
           onClick={() => (s.kind === 'setup' ? openSetup(s.target as FirstSaleStepKey) : openTool(s.target as ExtraToolKey))}
         >
           {t(`${base}.action`)}
         </Button>
       );
     return (
-      <li key={s.key} className="flex items-center gap-3 rounded-2xl border bg-card p-3 shadow-sm">
-        <div className="min-w-0 flex-1">
-          <p className="text-sm font-semibold leading-snug">{t(`${base}.title`)}</p>
-          <p className="mt-0.5 text-xs text-muted-foreground">{t(`${base}.desc`)}</p>
+      <li
+        key={s.key}
+        className={cn(
+          'relative flex w-[85%] shrink-0 snap-start flex-col gap-2.5 rounded-2xl p-3.5 shadow-sm sm:w-[18rem]',
+          lead ? 'bg-primary text-primary-foreground' : 'border bg-card',
+        )}
+        aria-roledescription={t('suggestions.card')}
+        aria-label={t('suggestions.counter', { n: i + 1, total: suggestions.length })}
+      >
+        <div className="flex items-center gap-2.5 pe-8">
+          <span className={cn('flex h-9 w-9 shrink-0 items-center justify-center rounded-xl', lead ? 'bg-primary-foreground/15' : 'bg-primary/10 text-primary')}>
+            <Icon className="h-5 w-5" aria-hidden />
+          </span>
+          <p className="text-[15px] font-semibold leading-snug">{t(`${base}.title`)}</p>
         </div>
+        <p className={cn('text-xs leading-relaxed', lead ? 'text-primary-foreground/80' : 'text-muted-foreground')}>{t(`${base}.desc`)}</p>
         {action}
         {s.kind === 'tool' && simple.canEdit && (
-          <Button
-            variant="ghost"
-            size="icon"
-            className="h-10 w-10 shrink-0 text-muted-foreground"
+          <button
+            type="button"
+            className={cn(
+              'absolute end-1.5 top-1.5 flex h-9 w-9 items-center justify-center rounded-full',
+              lead ? 'text-primary-foreground/70 hover:bg-primary-foreground/10' : 'text-muted-foreground hover:bg-accent',
+            )}
             onClick={() => simple.dismiss(s.key)}
             aria-label={t('suggestions.hide_label')}
             title={t('suggestions.hide')}
           >
             <X className="h-4 w-4" />
-          </Button>
+          </button>
         )}
       </li>
     );
@@ -270,9 +333,14 @@ export const SimpleHome: React.FC = () => {
 
   return (
     <div className="mx-auto max-w-2xl space-y-3">
-      {/* Greeting on the start side; "Visit store" in the far corner. */}
+      {/* Greeting and store name on the start side; "Visit store" in the far corner. */}
       <div className="flex items-center justify-between gap-3">
-        <h1 className="text-lg font-bold">{greeting}</h1>
+        <div className="min-w-0">
+          <h1 className="text-lg font-bold leading-tight">{greeting}</h1>
+          {data.storeName && (
+            <p className="truncate text-sm text-muted-foreground" dir="auto">{data.storeName}</p>
+          )}
+        </div>
         {storeUrl && (
           <Button asChild variant="outline" size="sm" className="h-10 shrink-0 gap-1.5 border-primary/40 font-semibold text-primary">
             <a href={storeUrl} target="_blank" rel="noopener noreferrer">
@@ -283,18 +351,48 @@ export const SimpleHome: React.FC = () => {
         )}
       </div>
 
+      {/* Suggestions first: a swipeable row, the next card peeking at the edge. */}
+      {suggestions.length > 0 && (
+        <section aria-labelledby="simple-suggestions" aria-roledescription={t('suggestions.carousel')} className="space-y-2">
+          <div className="flex items-baseline justify-between gap-2">
+            <h2 id="simple-suggestions" className="text-sm font-semibold">
+              {setupMode ? t('suggestions.next_step') : t('suggestions.title')}
+            </h2>
+            {suggestions.length > 1 && (
+              <span className="text-xs text-muted-foreground tabular-nums" aria-live="polite">
+                {t('suggestions.counter', { n: current + 1, total: suggestions.length })}
+              </span>
+            )}
+          </div>
+          <ul
+            ref={rowRef}
+            onScroll={onRowScroll}
+            className="-mx-4 flex snap-x snap-mandatory gap-2 overflow-x-auto scroll-px-4 px-4 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+          >
+            {suggestions.map(renderSuggestion)}
+          </ul>
+          {suggestions.length > 1 && (
+            <div className="flex justify-center gap-1.5" aria-hidden>
+              {suggestions.map((s, i) => (
+                <span key={s.key} className={cn('h-1.5 rounded-full transition-all', i === current ? 'w-4 bg-primary' : 'w-1.5 bg-muted-foreground/30')} />
+              ))}
+            </div>
+          )}
+        </section>
+      )}
+
       {/* This week: sales and orders. */}
       <div className="grid grid-cols-2 gap-2">
         <Link
           to={can('analytics.read') ? '/dashboard/analytics' : '/dashboard'}
-          className="flex min-h-[5.5rem] flex-col gap-1 rounded-2xl bg-primary p-3 text-primary-foreground shadow-sm"
+          className="flex min-h-[5.5rem] flex-col gap-1 rounded-2xl border bg-card p-3 shadow-sm"
         >
-          <span className="text-xs opacity-80">{t('home.sales_title')}</span>
+          <span className="text-xs text-muted-foreground">{t('home.sales_title')}</span>
           {data.salesWeek > 0 ? (
             <>
               <span className="text-lg font-bold tabular-nums leading-tight">{money(data.salesWeek)}</span>
               {delta !== null && (
-                <span className="text-xs opacity-80 tabular-nums" dir="auto">
+                <span className="text-xs text-muted-foreground tabular-nums" dir="auto">
                   {t('home.vs_last_week', { delta: `${delta > 0 ? '+' : ''}${delta}%` })}
                 </span>
               )}
@@ -302,7 +400,7 @@ export const SimpleHome: React.FC = () => {
           ) : (
             <>
               <span className="text-base font-bold leading-tight">{t('home.no_sales')}</span>
-              <span className="text-xs opacity-80">{t('home.no_sales_hint')}</span>
+              <span className="text-xs text-muted-foreground">{t('home.no_sales_hint')}</span>
             </>
           )}
         </Link>
@@ -347,13 +445,6 @@ export const SimpleHome: React.FC = () => {
           ))}
         </ul>
       </nav>
-
-      {suggestions.length > 0 && (
-        <section aria-labelledby="simple-suggestions" className="space-y-2 pt-1">
-          <h2 id="simple-suggestions" className="text-sm font-semibold">{t('suggestions.title')}</h2>
-          <ul className="space-y-2">{suggestions.map(renderSuggestion)}</ul>
-        </section>
-      )}
     </div>
   );
 };

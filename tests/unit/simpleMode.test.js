@@ -17,7 +17,7 @@ import {
 } from "../../dashboard/src/lib/simpleMode.ts";
 import { DASHBOARD_TOOL_KEYS } from "../../config/dashboardTools.js";
 
-const signals = (over = {}) => ({ productCount: 0, orderCount: 0, customerCount: 0, setupStep: null, ...over });
+const signals = (over = {}) => ({ productCount: 0, orderCount: 0, customerCount: 0, setupSteps: [], ...over });
 
 describe("isSimpleModeActive", () => {
   it("needs the flag and is turned off by 'all tools'", () => {
@@ -63,15 +63,17 @@ describe("isInSimpleMenu", () => {
 });
 
 describe("homeSuggestions", () => {
-  it("leads with the current setup step", () => {
-    const out = homeSuggestions(signals({ setupStep: "brand", productCount: 12 }), null);
-    assert.deepEqual(out.map((s) => s.key), ["setup.brand", "tool.categories"]);
+  it("leads with the setup steps not done yet, in order", () => {
+    const out = homeSuggestions(signals({ setupSteps: ["brand", "share"], productCount: 12 }), null);
+    assert.deepEqual(out.map((s) => s.key), ["setup.brand", "setup.share", "tool.categories"]);
   });
 
-  it("suggests tools once the store grows into them, at most two", () => {
+  it("suggests tools once the store grows into them, at most four", () => {
     assert.deepEqual(homeSuggestions(signals({ productCount: 9 }), null), []);
     const out = homeSuggestions(signals({ productCount: 10, orderCount: 12, customerCount: 6 }), null);
-    assert.deepEqual(out.map((s) => s.key), ["tool.categories", "tool.discounts"]);
+    assert.deepEqual(out.map((s) => s.key), ["tool.categories", "tool.discounts", "tool.customers", "tool.reviews"]);
+    const two = homeSuggestions(signals({ productCount: 10, orderCount: 12, customerCount: 6 }), null, 2);
+    assert.deepEqual(two.map((s) => s.key), ["tool.categories", "tool.discounts"]);
   });
 
   it("leaves out tools already on and suggestions hidden for good", () => {
@@ -79,11 +81,12 @@ describe("homeSuggestions", () => {
       signals({ productCount: 10, orderCount: 12, customerCount: 6 }),
       { tools: ["categories"], dismissed: ["tool.discounts"] },
     );
+    assert.equal(out.some((s) => s.key === "tool.categories" || s.key === "tool.discounts"), false);
     assert.deepEqual(out.map((s) => s.key), ["tool.customers", "tool.reviews"]);
   });
 
   it("never hides the setup step: the essentials stay until they are done", () => {
-    const out = homeSuggestions(signals({ setupStep: "share" }), { dismissed: ["setup.share"] });
+    const out = homeSuggestions(signals({ setupSteps: ["share"] }), { dismissed: ["setup.share"] });
     assert.deepEqual(out.map((s) => s.key), ["setup.share"]);
   });
 });
