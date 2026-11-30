@@ -16,7 +16,7 @@ export type FeatureKey =
   | 'themes.catalogAll'
   | 'webhooks' | 'customFields' | 'team.advancedRoles' | 'auditLogs'
   | 'settings.regional' | 'settings.tax' | 'settings.currencies' | 'settings.markets'
-  | 'domains.custom' | 'redirects' | 'design.simpleMode' | 'billing.subscription';
+  | 'domains.custom' | 'redirects' | 'design.simpleMode' | 'dashboard.simpleMode' | 'billing.subscription';
 
 export type FeatureFlags = Record<string, boolean | string[]>;
 
@@ -46,6 +46,8 @@ export const DEFAULT_FEATURES: FeatureFlags = {
   'domains.custom': false,
   redirects: false,
   'design.simpleMode': false,
+  // Simple merchant dashboard: home tiles, short menu, extra tools (PBI 12).
+  'dashboard.simpleMode': false,
   'billing.subscription': false,
 };
 

@@ -764,5 +764,8 @@
       "policies": "سياسات التوصيل والإرجاع والخصوصية.",
       "security": "حماية تسجيل الدخول والأجهزة المتصلة."
     }
-  }
+  },
+  "shipping_rate_days": "{{days}} أيام",
+  "shipping_rate_min_weight": "{{min}} كغ أو أكثر",
+  "shipping_rate_weight_range": "من {{min}} إلى {{max}} كغ"
 }

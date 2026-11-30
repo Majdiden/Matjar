@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { LayoutGrid, List } from 'lucide-react';
 
 export type ViewMode = 'table' | 'cards';
@@ -21,7 +22,9 @@ export const useViewMode = (
   return [mode, setMode];
 };
 
-export const ViewToggle: React.FC<{ mode: ViewMode; onChange: (m: ViewMode) => void }> = ({ mode, onChange }) => (
+export const ViewToggle: React.FC<{ mode: ViewMode; onChange: (m: ViewMode) => void }> = ({ mode, onChange }) => {
+  const { t } = useTranslation('common');
+  return (
   <div className="inline-flex rounded-md border bg-background p-0.5">
     <button
       type="button"
@@ -31,7 +34,7 @@ export const ViewToggle: React.FC<{ mode: ViewMode; onChange: (m: ViewMode) => v
       }`}
       aria-pressed={mode === 'cards'}
     >
-      <LayoutGrid className="h-3.5 w-3.5" /> Cards
+      <LayoutGrid className="h-3.5 w-3.5" /> {t('view_toggle.cards')}
     </button>
     <button
       type="button"
@@ -41,7 +44,8 @@ export const ViewToggle: React.FC<{ mode: ViewMode; onChange: (m: ViewMode) => v
       }`}
       aria-pressed={mode === 'table'}
     >
-      <List className="h-3.5 w-3.5" /> Table
+      <List className="h-3.5 w-3.5" /> {t('view_toggle.table')}
     </button>
   </div>
 );
+};

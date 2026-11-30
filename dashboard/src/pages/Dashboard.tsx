@@ -23,6 +23,8 @@ import { getTenantCurrency, getTenantLocale } from '../lib/format';
 import { useSetupGuide } from '../contexts/setup-guide-context';
 import { FIRST_SALE_STEP_ROUTES } from '../lib/onboarding';
 import { useStoreKey } from '../hooks/useStoreProfile';
+import { useSimpleMode } from '../contexts/simple-mode-context';
+import { SimpleHome } from './home/SimpleHome';
 
 interface DashboardDomainInfo {
   activeDomain: string;
@@ -200,7 +202,7 @@ interface SetupSignals {
   hasCustomDomain: boolean; // /domains/info customDomain or a custom_* registry row
 }
 
-export const Dashboard: React.FC = () => {
+const FullDashboard: React.FC = () => {
   const { t } = useTranslation(['dashboard', 'common']);
   const { hasFeature } = useFeatures();
   const newProductRoute = useNewProductRoute();
@@ -831,4 +833,13 @@ export const Dashboard: React.FC = () => {
       )}
     </div>
   );
+};
+
+/**
+ * Home: the simple-mode home (PBI 12) for stores in simple mode, else the
+ * full dashboard as before.
+ */
+export const Dashboard: React.FC = () => {
+  const { active } = useSimpleMode();
+  return active ? <SimpleHome /> : <FullDashboard />;
 };

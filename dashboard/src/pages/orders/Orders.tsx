@@ -503,12 +503,16 @@ export const Orders: React.FC = () => {
         )}
       />
 
-      {/* Stat strip — horizontal snap-scroll on phones, grid on desktop */}
+      {/* Stat strip — tablet and desktop only. On phones the orders come
+          first (PBI 12): the merchant opens this page to act on an order,
+          and the week's numbers are on the home screen. */}
+      <div className="hidden sm:block">
       <StatCardRow className="sm:grid-cols-2 lg:grid-cols-4">
         {statCards.map((s) => (
           <StatCard key={s.label} label={s.label} value={s.value} icon={s.icon} delta={s.delta} description={s.description} />
         ))}
       </StatCardRow>
+      </div>
 
       {/* Customer-scoped banner — shown when arriving via "View all orders". */}
       {customerFilter && (

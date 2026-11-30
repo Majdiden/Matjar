@@ -188,12 +188,12 @@ const ShippingZonesPanel: React.FC<{ disabled: boolean }> = ({ disabled }) => {
                           <span className="font-medium text-foreground">{r.name}</span>
                           {' — '}<bdi dir="ltr">{formatPrice(r.price, zone.currency || undefined)}</bdi>
                           {r.minWeight != null && r.maxWeight != null && (
-                            <> ({r.minWeight}–{r.maxWeight}kg)</>
+                            <> ({t('settings:shipping_rate_weight_range', { min: r.minWeight, max: r.maxWeight })})</>
                           )}
                           {r.minWeight != null && r.maxWeight == null && (
-                            <> ({r.minWeight}kg+)</>
+                            <> ({t('settings:shipping_rate_min_weight', { min: r.minWeight })})</>
                           )}
-                          {r.estimatedDays && <> · {r.estimatedDays} days</>}
+                          {r.estimatedDays && <> · <bdi>{t('settings:shipping_rate_days', { days: r.estimatedDays })}</bdi></>}
                         </li>
                       ))}
                     </ul>

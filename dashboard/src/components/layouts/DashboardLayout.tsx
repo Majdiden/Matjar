@@ -14,6 +14,7 @@ import {
   Fingerprint,
   Loader2,
   MessageSquare,
+  LayoutGrid,
 } from 'lucide-react';
 import {
   startRegistration,
@@ -68,7 +69,8 @@ import { StoreSwitcherDialog } from './StoreSwitcher';
 import { useMyStores } from '../../hooks/useMyStores';
 import { toast } from 'sonner';
 import { api } from '../../lib/api-client';
-import { buildNavGroups, flattenNav, type NavItem } from './nav';
+import { buildNavGroups, buildSimpleNavGroups, flattenNav, type NavItem } from './nav';
+import { useSimpleMode } from '../../contexts/simple-mode-context';
 import { BottomNav } from './BottomNav';
 import { PwaManager } from '../pwa/PwaManager';
 import { ImpersonationProvider } from '../../contexts/ImpersonationContext';
@@ -79,6 +81,7 @@ import { SetupGuideBar } from '../SetupGuideBar';
 import { SetupGuideTip } from '../SetupGuideTip';
 import { guideMenuAttrs } from '../../lib/guideTip';
 import { SetupGuideProvider } from '../../contexts/SetupGuideContext';
+import { SimpleModeProvider } from '../../contexts/SimpleModeContext';
 
 // ---------------------------------------------------------------------------
 // Pending-orders badge (audit 4.2.4)
@@ -285,9 +288,18 @@ function SidebarContent({
   const location = useLocation();
   const { can } = useAuth();
   const { hasFeature } = useFeatures();
-  const { t } = useTranslation(['nav']);
+  const { t } = useTranslation(['nav', 'simple']);
+  const simple = useSimpleMode();
 
-  const navGroups = buildNavGroups(t);
+  // Simple mode (PBI 12) shows the short menu; everything else stays reachable
+  // from "Extra tools".
+  const navGroups = simple.active ? buildSimpleNavGroups(t, simple.prefs) : buildNavGroups(t);
+  // A merchant who switched to all tools can come back to simple mode.
+  if (simple.available && !simple.active) {
+    navGroups
+      .find((g) => g.groupKey === 'settings')
+      ?.items.push({ name: t('simple:tools.back_simple.title'), href: '/dashboard/tools', icon: LayoutGrid });
+  }
 
   // An item passes the feature gate when it declares no feature or when the
   // platform flag is enabled. Applied alongside the permission check so a
@@ -362,9 +374,12 @@ function SidebarContent({
                     );
                   }
                   if (!item.href) return null;
-                  const isActive =
-                    location.pathname === item.href ||
-                    (item.href !== '/dashboard' && location.pathname.startsWith(item.href));
+                  // A link with a query (e.g. simple mode's Delivery = Settings ›
+                  // shipping) is current only on that exact tab.
+                  const isActive = item.href.includes('?')
+                    ? location.pathname + location.search === item.href
+                    : location.pathname === item.href ||
+                      (item.href !== '/dashboard' && location.pathname.startsWith(item.href));
                   return (
                     <NavLink
                       key={item.href}
@@ -914,7 +929,9 @@ export const DashboardLayout: React.FC = () => (
     <NotificationsProvider>
       <ImpersonationProvider>
         <SetupGuideProvider>
-          <DashboardLayoutInner />
+          <SimpleModeProvider>
+            <DashboardLayoutInner />
+          </SimpleModeProvider>
         </SetupGuideProvider>
       </ImpersonationProvider>
     </NotificationsProvider>

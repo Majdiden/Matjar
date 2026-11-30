@@ -14,3 +14,8 @@ export const recordOnboardingEvent = asyncHandler(async (req, res) => {
   const state = await OnboardingService.recordOnboardingEventService(req.tenantId, req.body.event);
   res.json({ success: true, data: state });
 });
+
+export const updateDashboardPrefs = asyncHandler(async (req, res) => {
+  const state = await OnboardingService.updateDashboardPrefsService(req.tenantId, req.body);
+  res.json({ success: true, data: state });
+});

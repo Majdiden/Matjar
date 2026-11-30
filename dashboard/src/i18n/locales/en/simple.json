@@ -1,0 +1,133 @@
+{
+  "save_failed": "Your change wasn't saved. Check your connection and try again.",
+  "home": {
+    "greeting_morning": "Good morning",
+    "greeting_evening": "Good evening",
+    "visit_store": "Visit store",
+    "sales_title": "Sales · this week",
+    "orders_title": "Orders · this week",
+    "vs_last_week": "{{delta}} on last week",
+    "no_sales": "No sales yet",
+    "no_sales_hint": "Share your store link to get your first orders",
+    "waiting": "Waiting for you: {{n}}",
+    "no_orders": "No orders yet",
+    "all_handled": "Nothing waiting for you"
+  },
+  "tiles": {
+    "orders": "Orders",
+    "products": "Products",
+    "delivery": "Delivery",
+    "payments": "Payments",
+    "analytics": "Analytics",
+    "look": "Store look",
+    "share": "Share store",
+    "tools": "Extra tools"
+  },
+  "suggestions": {
+    "title": "Suggestions for you",
+    "hide": "Hide",
+    "hide_label": "Hide this suggestion for good",
+    "setup": {
+      "product": {
+        "title": "Add your first product",
+        "desc": "A photo, a name and a price is enough.",
+        "action": "Add"
+      },
+      "brand": {
+        "title": "Add your logo and cover photo",
+        "desc": "So your store looks like yours.",
+        "action": "Add"
+      },
+      "policies": {
+        "title": "Write your delivery and returns policy",
+        "desc": "Customers feel safe before they order.",
+        "action": "Write"
+      },
+      "share": {
+        "title": "Share your store link",
+        "desc": "On WhatsApp, Facebook and Instagram.",
+        "action": "Share"
+      }
+    },
+    "tool": {
+      "categories": {
+        "title": "Your products are growing. Sort them into categories?",
+        "desc": "Customers find what they want faster.",
+        "action": "Try it"
+      },
+      "discounts": {
+        "title": "Try discount codes",
+        "desc": "Offers for your customers on special occasions.",
+        "action": "Try it"
+      },
+      "customers": {
+        "title": "Get to know your customers",
+        "desc": "A list of your customers and what each one ordered.",
+        "action": "Try it"
+      },
+      "reviews": {
+        "title": "Collect customer reviews",
+        "desc": "Reviews reassure new customers.",
+        "action": "Try it"
+      }
+    }
+  },
+  "tools": {
+    "title": "Extra tools",
+    "intro": "Turn on only what you need. You can turn it off at any time.",
+    "open": "Open",
+    "on": "On",
+    "suggested": "Suggested for you",
+    "all_tools": {
+      "title": "Show all tools",
+      "desc": "The full dashboard with every tool, as before.",
+      "action": "Show all"
+    },
+    "back_simple": {
+      "title": "Back to the simple dashboard",
+      "desc": "Home tiles and a short menu.",
+      "action": "Go back"
+    },
+    "read_only": "Ask the store owner to change these.",
+    "items": {
+      "categories": {
+        "title": "Categories",
+        "desc": "Sort your products so customers find them faster."
+      },
+      "discounts": {
+        "title": "Discount codes",
+        "desc": "Offers for your customers on special occasions."
+      },
+      "customers": {
+        "title": "Customers",
+        "desc": "Your customers and what each one ordered."
+      },
+      "reviews": {
+        "title": "Reviews",
+        "desc": "What customers say about your products."
+      },
+      "staff": {
+        "title": "Staff",
+        "desc": "Let someone help you with orders."
+      },
+      "domains": {
+        "title": "Your own domain",
+        "desc": "Use a name you bought, like mystore.com."
+      },
+      "collections": {
+        "title": "Collections",
+        "desc": "Groups of products for a season or an occasion."
+      },
+      "gift_cards": {
+        "title": "Gift cards",
+        "desc": "Store credit your customers can give as a gift."
+      }
+    }
+  },
+  "nav": {
+    "delivery": "Delivery",
+    "tools": "Extra tools",
+    "sell": "Selling",
+    "your_tools": "Your tools"
+  }
+}
