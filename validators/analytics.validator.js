@@ -41,3 +41,6 @@ export const commerceAnalyticsSchema = z.object({
 // Usage analytics reads the latest snapshot per tenant; the range is accepted
 // for API symmetry but only bounds which snapshots are considered "latest".
 export const usageAnalyticsSchema = z.object({ query: rangeQuery });
+
+/** GET /platform/analytics/activation (PBI 12-5) — stores created in the range. */
+export const activationAnalyticsSchema = z.object({ query: rangeQuery });
