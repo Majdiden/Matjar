@@ -1,6 +1,7 @@
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { useRegisterSW } from 'virtual:pwa-register/react';
+import { useLocation } from 'react-router-dom';
 import { WifiOff, Download, RefreshCw, X, Share, Plus } from 'lucide-react';
 import { Button } from '../ui/button';
 import { useOnlineStatus } from '../../hooks/useOnlineStatus';
@@ -35,6 +36,9 @@ const isStandalone = () =>
  * Renders a stack of slim banners at the top of the content region (in normal
  * flow, so they survive offline navigation and mirror correctly in RTL).
  */
+/** How often an open app looks for a new version (PBI 12 follow-up). */
+const UPDATE_CHECK_INTERVAL_MS = 10 * 60 * 1000;
+
 export const PwaManager: React.FC = () => {
   const { t } = useTranslation('common');
   const online = useOnlineStatus();
@@ -43,11 +47,36 @@ export const PwaManager: React.FC = () => {
     needRefresh: [needRefresh, setNeedRefresh],
     updateServiceWorker,
   } = useRegisterSW({
+    // A phone keeps the installed app open for days, and the browser only
+    // looks for a new version on a full page load. Look every few minutes and
+    // whenever the app comes back to the screen, so a deploy reaches
+    // merchants quickly.
+    onRegisteredSW(_swUrl, registration) {
+      if (!registration) return;
+      const check = () => {
+        if (navigator.onLine) void registration.update().catch(() => undefined);
+      };
+      window.setInterval(check, UPDATE_CHECK_INTERVAL_MS);
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible') check();
+      });
+    },
     onRegisterError(error) {
       // Non-fatal — the app still works online without the SW.
       console.warn('SW registration failed', error);
     },
   });
+
+  // Apply a waiting update on the next move between pages: nothing is being
+  // typed at that moment, so the reload loses no work. The banner stays as
+  // the way to update right away.
+  const { pathname } = useLocation();
+  const lastPath = React.useRef(pathname);
+  React.useEffect(() => {
+    if (pathname === lastPath.current) return;
+    lastPath.current = pathname;
+    if (needRefresh) void updateServiceWorker(true);
+  }, [pathname, needRefresh, updateServiceWorker]);
 
   // ── Install affordance ────────────────────────────────────────────────
   // Read the install event from the module-level store (populated by the

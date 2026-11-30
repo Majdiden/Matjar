@@ -127,8 +127,8 @@ export interface SuggestionSignals {
   orderCount: number;
   /** Registered customers. */
   customerCount: number;
-  /** The next "first sale" step that is not done, or null when all are done. */
-  setupStep: FirstSaleStepKey | null;
+  /** The "first sale" steps not done yet, in order (empty when all are done). */
+  setupSteps: readonly FirstSaleStepKey[];
 }
 
 export type SuggestionKey = `setup.${FirstSaleStepKey}` | `tool.${ExtraToolKey}`;
@@ -148,13 +148,13 @@ export const TOOL_SUGGESTION_RULES: Readonly<Partial<Record<ExtraToolKey, (s: Su
   reviews: (s) => s.orderCount >= 5,
 };
 
-/** Most suggestions shown on home at once. */
-export const MAX_HOME_SUGGESTIONS = 2;
+/** Most suggestions in the home carousel. */
+export const MAX_HOME_SUGGESTIONS = 4;
 
 /**
- * Suggestions for the home screen, most important first: the current setup
- * step while the essentials are not done, then tools the store has grown
- * into. Tools already on and suggestions hidden for good are left out.
+ * Suggestions for the home carousel, most important first: the setup steps
+ * not done yet (in order), then tools the store has grown into. Tools already
+ * on and suggestions hidden for good are left out; setup steps can't be hidden.
  */
 export function homeSuggestions(
   signals: SuggestionSignals,
@@ -164,8 +164,8 @@ export function homeSuggestions(
   const dismissed = new Set(prefs?.dismissed ?? []);
   const on = new Set(prefs?.tools ?? []);
   const out: Suggestion[] = [];
-  if (signals.setupStep) {
-    out.push({ key: `setup.${signals.setupStep}`, kind: 'setup', target: signals.setupStep });
+  for (const step of signals.setupSteps) {
+    out.push({ key: `setup.${step}`, kind: 'setup', target: step });
   }
   for (const key of EXTRA_TOOL_KEYS) {
     const rule = TOOL_SUGGESTION_RULES[key];
